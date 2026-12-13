@@ -17,3 +17,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Read-only MCP server
+Route::post('/mcp', [\App\Http\Controllers\Api\McpController::class, 'handle']);
