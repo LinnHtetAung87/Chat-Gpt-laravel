@@ -14,6 +14,9 @@ class ChatController extends Controller
      */
     public function handleChat(Request $request): string
     {
+        $request->validate([
+            'content' => ['required', 'string', 'max:4000'],
+        ]);
 
         try {
             /** @var array $response */
@@ -38,7 +41,8 @@ class ChatController extends Controller
             ])->json();
             return $response['choices'][0]['message']['content'] ?? 'No response from model.';
         } catch (Throwable $e) {
-            return "Error: " . $e->getMessage();
+            report($e);
+            return 'Sorry, something went wrong. Please try again.';
         }
     }
 }

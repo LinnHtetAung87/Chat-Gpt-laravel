@@ -12,6 +12,11 @@ RUN apt-get update && apt-get install -y \
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Production defaults: debug must never be on in the deployed image.
+# Real environment variables set on Render override these at runtime.
+ENV APP_ENV=production \
+    APP_DEBUG=false
+
 # Set working directory
 WORKDIR /var/www/html
 

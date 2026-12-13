@@ -57,13 +57,11 @@
       $("#message").prop('disabled', true);
       $("#chat-form button").prop('disabled', true);
 
-      // Show user's message
-      messageBox.append(`
-        <div class="right message">
-          <p>${message}</p>
-          <img src="./image/photo.jpeg" alt="User Avatar">
-        </div>
-      `);
+      // Show user's message as a text node (never as HTML: XSS-safe)
+      const userBubble = $('<div>').addClass('right message');
+      userBubble.append($('<p>').text(message));
+      userBubble.append($('<img>').attr('src', './image/photo.jpeg').attr('alt', 'User Avatar'));
+      messageBox.append(userBubble);
 
       $.ajax({
         url: "/chat",
@@ -75,14 +73,17 @@
           "content": $("form #message").val()
         }
       }).done(function (res) {
-        // Show AI's reply
-        messageBox.append(`
-          <div class="left message">
-            <img src="./image/download.jpeg" alt="Bot Avatar">
-            <p>${res}</p>
-          </div>
-        `);
-
+        // Show AI's reply as a text node (never as HTML: XSS-safe)
+        const botBubble = $('<div>').addClass('left message');
+        botBubble.append($('<img>').attr('src', './image/download.jpeg').attr('alt', 'Bot Avatar'));
+        botBubble.append($('<p>').text(res));
+        messageBox.append(botBubble);
+      }).fail(function () {
+        const errBubble = $('<div>').addClass('left message');
+        errBubble.append($('<img>').attr('src', './image/download.jpeg').attr('alt', 'Bot Avatar'));
+        errBubble.append($('<p>').text('Sorry, something went wrong. Please wait a moment and try again.'));
+        messageBox.append(errBubble);
+      }).always(function () {
         // Clear and re-enable input
         $("#message").val('');
         $("#message").prop('disabled', false);

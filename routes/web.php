@@ -18,4 +18,4 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::post('/chat', [ChatController::class, 'handleChat']);
+Route::post('/chat', [ChatController::class, 'handleChat'])->middleware('throttle:10,1');
