@@ -13,11 +13,15 @@ use Throwable;
 // Counts only — never returns user emails, chat contents, or API keys.
 class McpController extends Controller
 {
-    private array $tools = [
-        ['name' => 'get_status', 'description' => 'App status: Laravel/PHP versions and database table presence.', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
-        ['name' => 'get_info', 'description' => 'About this app: name, description, features, tech stack.', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
-        ['name' => 'get_stats', 'description' => 'Counts only: registered users. No user data.', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
-    ];
+    private function tools(): array
+    {
+        $schema = ['type' => 'object', 'properties' => new \stdClass()];
+        return [
+            ['name' => 'get_status', 'description' => 'App status: Laravel/PHP versions and database table presence.', 'inputSchema' => $schema],
+            ['name' => 'get_info', 'description' => 'About this app: name, description, features, tech stack.', 'inputSchema' => $schema],
+            ['name' => 'get_stats', 'description' => 'Counts only: registered users. No user data.', 'inputSchema' => $schema],
+        ];
+    }
 
     public function handle(Request $request): JsonResponse
     {
@@ -25,7 +29,7 @@ class McpController extends Controller
         $method = $request->input('method');
 
         if ($method === 'tools/list') {
-            return response()->json(['jsonrpc' => '2.0', 'id' => $id, 'result' => ['tools' => $this->tools]]);
+            return response()->json(['jsonrpc' => '2.0', 'id' => $id, 'result' => ['tools' => $this->tools()]]);
         }
 
         if ($method === 'tools/call') {
