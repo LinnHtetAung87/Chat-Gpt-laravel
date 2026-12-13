@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -20,6 +21,8 @@ class McpController extends Controller
             ['name' => 'get_status', 'description' => 'App status: Laravel/PHP versions and database table presence.', 'inputSchema' => $schema],
             ['name' => 'get_info', 'description' => 'About this app: name, description, features, tech stack.', 'inputSchema' => $schema],
             ['name' => 'get_stats', 'description' => 'Counts only: registered users. No user data.', 'inputSchema' => $schema],
+            ['name' => 'get_config_info', 'description' => 'Non-secret app config: name, environment, debug flag, timezone, locale. No keys or secrets.', 'inputSchema' => $schema],
+            ['name' => 'get_routes_count', 'description' => 'Count of registered routes, total and grouped by HTTP method (HEAD counted where Laravel registers it alongside GET).', 'inputSchema' => $schema],
         ];
     }
 
@@ -75,6 +78,29 @@ class McpController extends Controller
             return [
                 'app' => 'Chat-Gpt-laravel',
                 'users' => Schema::hasTable('users') ? User::count() : 0,
+            ];
+        }
+        if ($name === 'get_config_info') {
+            return [
+                'appName' => config('app.name'),
+                'environment' => config('app.env'),
+                'debug' => (bool) config('app.debug'),
+                'timezone' => config('app.timezone'),
+                'locale' => config('app.locale'),
+            ];
+        }
+        if ($name === 'get_routes_count') {
+            $routes = Route::getRoutes();
+            $byMethod = [];
+            foreach ($routes as $route) {
+                foreach ($route->methods() as $method) {
+                    $byMethod[$method] = ($byMethod[$method] ?? 0) + 1;
+                }
+            }
+            ksort($byMethod);
+            return [
+                'total' => count($routes),
+                'byMethod' => $byMethod,
             ];
         }
         return null;
