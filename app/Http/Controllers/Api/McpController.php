@@ -58,12 +58,22 @@ class McpController extends Controller
     private function callTool(?string $name): ?array
     {
         if ($name === 'get_status') {
+            // Status must report a broken database, not fail because of it:
+            // Schema::hasTable() throws when no DB is reachable, which made
+            // this tool return "Tool failed" instead of a status report.
+            $usersTable = null;
+            try {
+                $usersTable = Schema::hasTable('users');
+            } catch (Throwable $e) {
+                $usersTable = null;
+            }
             return [
                 'app' => 'Chat-Gpt-laravel',
                 'ok' => true,
                 'laravelVersion' => app()->version(),
                 'phpVersion' => PHP_VERSION,
-                'usersTable' => Schema::hasTable('users'),
+                'database' => $usersTable === null ? 'unavailable' : 'connected',
+                'usersTable' => $usersTable,
             ];
         }
         if ($name === 'get_info') {
@@ -75,9 +85,17 @@ class McpController extends Controller
             ];
         }
         if ($name === 'get_stats') {
+            try {
+                $users = Schema::hasTable('users') ? User::count() : 0;
+                $database = 'connected';
+            } catch (Throwable $e) {
+                $users = null;
+                $database = 'unavailable';
+            }
             return [
                 'app' => 'Chat-Gpt-laravel',
-                'users' => Schema::hasTable('users') ? User::count() : 0,
+                'database' => $database,
+                'users' => $users,
             ];
         }
         if ($name === 'get_config_info') {
