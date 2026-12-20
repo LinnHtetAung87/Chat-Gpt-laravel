@@ -34,9 +34,19 @@ class ChatController extends Controller
         // Key comes from the server environment only, never from code.
         // OPENAI_API_KEY is accepted as a fallback name because earlier
         // Render services for this project stored the OpenRouter key
-        // under that name.
-        $apiKey = env('OPENROUTER_API_KEY') ?: env('OPENAI_API_KEY');
-        if (!$apiKey) {
+        // under that name. Both names are tried (trimmed of stray
+        // whitespace/quotes from dashboard pasting) in case only one
+        // of them holds a currently valid OpenRouter key.
+        $apiKeys = [];
+        foreach ([env('OPENROUTER_API_KEY'), env('OPENAI_API_KEY')] as $candidate) {
+            if (is_string($candidate)) {
+                $candidate = trim($candidate, " \t\n\r\"'");
+                if ($candidate !== '' && !in_array($candidate, $apiKeys, true)) {
+                    $apiKeys[] = $candidate;
+                }
+            }
+        }
+        if (!$apiKeys) {
             Log::warning('Chat unavailable: no OpenRouter API key in server environment.');
             return 'Chat is not configured yet: the OpenRouter API key is missing on the server.';
         }
@@ -50,6 +60,7 @@ class ChatController extends Controller
         }
 
         $lastStatus = null;
+        foreach ($apiKeys as $apiKey) {
         foreach ($models as $model) {
             try {
                 $response = Http::withHeaders([
@@ -83,12 +94,17 @@ class ChatController extends Controller
                     'status' => $lastStatus,
                     'error' => $response->json('error.message'),
                 ]);
+                if ($lastStatus === 401 || $lastStatus === 403) {
+                    // This key is rejected; other models will fail too.
+                    break;
+                }
             } catch (Throwable $e) {
                 Log::warning('OpenRouter request failed, trying next free model.', [
                     'model' => $model,
                     'error' => $e->getMessage(),
                 ]);
             }
+        }
         }
 
         if ($lastStatus === 401 || $lastStatus === 403) {
