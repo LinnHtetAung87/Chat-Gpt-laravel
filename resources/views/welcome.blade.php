@@ -15,16 +15,16 @@
 </head>
 
 <body>
-<div class="chat">
+<main class="chat">
 
   <!-- Header -->
-  <div class="top">
+  <header class="top">
     <img src="./image/photo.jpeg" alt="Avatar" style="width: 100px; height: 100px; border-radius: 50%;">
     <div>
-      <p>Mr.Linn</p>
+      <h1 style="font-size:1rem; font-weight:400; margin:0 0 1rem;">Mr.Linn</h1>
       <small>Online</small>
     </div>
-  </div>
+  </header>
 
   <!-- Chat Window -->
   <div class="messages" style="overflow-y:auto; height: 400px;">
@@ -42,7 +42,7 @@
     </form>
   </div>
 
-</div>
+</main>
 
 <script>
   $(function () {
