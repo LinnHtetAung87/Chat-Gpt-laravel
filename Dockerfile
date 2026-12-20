@@ -4,10 +4,12 @@ FROM php:8.1-apache
 # Enable Apache rewrite module
 RUN a2enmod rewrite
 
-# Install system dependencies
+# Install system dependencies (pdo_pgsql for Neon Postgres via
+# DATABASE_URL, pdo_sqlite for the ephemeral fallback database)
 RUN apt-get update && apt-get install -y \
     git curl zip unzip libpng-dev libonig-dev libxml2-dev libzip-dev \
-    && docker-php-ext-install pdo_mysql mbstring zip exif pcntl gd
+    libpq-dev libsqlite3-dev \
+    && docker-php-ext-install pdo_mysql pdo_pgsql pdo_sqlite mbstring zip exif pcntl gd
 
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -45,5 +47,9 @@ RUN echo '<Directory /var/www/html/public>\n\
 # Expose port 80 for Apache
 EXPOSE 80
 
-# Start Apache server
-CMD ["apache2-foreground"]
+# Entrypoint: create .env, pick Postgres (DATABASE_URL) or SQLite,
+# run migrations, then start Apache
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+CMD ["docker-entrypoint.sh"]

@@ -15,7 +15,10 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'mysql'),
+    // Postgres when DATABASE_URL is set (Neon on Render), otherwise the
+    // ephemeral SQLite file the Docker entrypoint creates. The old
+    // 'mysql' default pointed at 127.0.0.1 where nothing listens.
+    'default' => env('DB_CONNECTION', env('DATABASE_URL') ? 'pgsql' : 'sqlite'),
 
     /*
     |--------------------------------------------------------------------------
