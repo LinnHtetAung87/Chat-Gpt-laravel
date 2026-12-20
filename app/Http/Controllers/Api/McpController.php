@@ -73,7 +73,10 @@ class McpController extends Controller
                 'laravelVersion' => app()->version(),
                 'phpVersion' => PHP_VERSION,
                 'database' => $usersTable === null ? 'unavailable' : 'connected',
+                'databaseDriver' => config('database.default'),
                 'usersTable' => $usersTable,
+                // Boolean only — the key value is never returned.
+                'chatKeyConfigured' => (bool) (env('OPENROUTER_API_KEY') ?: env('OPENAI_API_KEY')),
             ];
         }
         if ($name === 'get_info') {

@@ -49,6 +49,7 @@ class ChatController extends Controller
             $models = array_values(array_unique($models));
         }
 
+        $lastStatus = null;
         foreach ($models as $model) {
             try {
                 $response = Http::withHeaders([
@@ -76,9 +77,10 @@ class ChatController extends Controller
                 // Log the upstream status/error (never the key) so a
                 // retired model or bad key is diagnosable from logs
                 // instead of failing silently.
+                $lastStatus = $response->status();
                 Log::warning('OpenRouter model did not reply, trying next free model.', [
                     'model' => $model,
-                    'status' => $response->status(),
+                    'status' => $lastStatus,
                     'error' => $response->json('error.message'),
                 ]);
             } catch (Throwable $e) {
@@ -89,6 +91,11 @@ class ChatController extends Controller
             }
         }
 
-        return 'Sorry, the AI model is unavailable right now. Please try again in a moment.';
+        if ($lastStatus === 401 || $lastStatus === 403) {
+            return 'Chat is not working: OpenRouter rejected the server API key (status ' . $lastStatus . '). The key on Render needs checking.';
+        }
+
+        return 'Sorry, the AI model is unavailable right now. Please try again in a moment.'
+            . ($lastStatus ? ' (OpenRouter status: ' . $lastStatus . ')' : '');
     }
 }

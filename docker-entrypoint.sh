@@ -14,6 +14,8 @@ sed -i 's|^APP_ENV=.*|APP_ENV=production|' .env
 sed -i 's|^APP_DEBUG=.*|APP_DEBUG=false|' .env
 sed -i 's|^APP_URL=.*|APP_URL=https://chat-gpt-laravel.onrender.com|' .env
 sed -i 's|^LOG_CHANNEL=.*|LOG_CHANNEL=stderr|' .env
+# Empty secret lines in .env can shadow real Render env vars; remove them.
+sed -i '/^DATABASE_URL=$/d; /^OPENROUTER_API_KEY=$/d; /^OPENAI_API_KEY=$/d' .env
 
 if [ -n "$DATABASE_URL" ]; then
     # Persistent Postgres (Neon) via Render env var
