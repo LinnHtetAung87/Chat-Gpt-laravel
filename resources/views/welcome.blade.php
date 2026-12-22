@@ -14,7 +14,15 @@
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
   <link rel="stylesheet" href="/loaders.css">
   <script src="/loaders.js" defer></script>
-</head>
+    <meta name="description" content="Chat with AI in this Laravel app by Linn Htet Aung." data-upgrade="2026-12-22" />
+    <meta property="og:title" content="Chat GPT Laravel | Code with Linn" data-upgrade="2026-12-22" />
+    <meta property="og:description" content="Chat with AI in this Laravel app by Linn Htet Aung." data-upgrade="2026-12-22" />
+    <meta property="og:type" content="website" data-upgrade="2026-12-22" />
+    <meta name="theme-color" content="#16161f" data-upgrade="2026-12-22" />
+    <link rel="stylesheet" href="/upgrade.css" data-upgrade="2026-12-22" />
+    <script src="/upgrade.js" defer data-upgrade="2026-12-22"></script>
+    <script src="/upgrade-app.js" defer data-upgrade="2026-12-22"></script>
+  </head>
 
 <body>
 <main class="chat">
